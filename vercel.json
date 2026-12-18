@@ -1,0 +1,5 @@
+{
+  "buildCommand": "base64 -d assets/1d87dde283.mp4.b64 > assets/1d87dde283.mp4 && base64 -d assets/4486917b39.jpg.b64 > assets/4486917b39.jpg && base64 -d assets/4d371be327.mp4.b64 > assets/4d371be327.mp4 && base64 -d assets/53e3a7eece.jpg.b64 > assets/53e3a7eece.jpg && base64 -d assets/946fbc2812.jpg.b64 > assets/946fbc2812.jpg && base64 -d assets/ad62d9f742.mp4.b64 > assets/ad62d9f742.mp4",
+  "outputDirectory": ".",
+  "framework": null
+}

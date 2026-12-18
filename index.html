@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Recado do Papai Noel — a partir de R$ 4,90, prévia grátis</title>
+<meta name="description" content="Vídeo personalizado em que o Papai Noel chama sua criança pelo nome, conta uma conquista dela e revela o presente que ela pediu. Prévia grátis, a partir de R$ 4,90 no Pix." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#faf6ec; --ink:#14181a; --muted:#5a6058;
+    --red:#e01f26; --red-dark:#b3121a;
+    --green:#0b7a3e; --green-dark:#063d22; --green-deep:#04281a;
+    --line:#e7dec9; --card:#fffdf7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Archivo",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+       padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  img{max-width:100%;display:block}
+  button,input,summary{font-family:inherit;min-height:2.25rem}
+  .col{max-width:560px;margin:0 auto;padding:0 20px}
+
+  /* ---------- scroll reveal (like the reference site) ---------- */
+  .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.8,.3,1)}
+  .rv.in{opacity:1;transform:none}
+
+  /* ---------- CTA ---------- */
+  .cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+       background:linear-gradient(180deg,#f02830,var(--red));color:#fff;font-weight:900;text-transform:uppercase;
+       letter-spacing:.03em;text-decoration:none;border:0;cursor:pointer;border-radius:14px;
+       padding:19px 22px;font-size:1rem;text-align:center;
+       box-shadow:0 5px 0 var(--red-dark),0 16px 32px rgba(224,31,38,.32);
+       animation:ctaPulse 2.2s ease-in-out infinite;transition:transform .15s}
+  .cta:hover{transform:translateY(-2px)}
+  .cta:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-dark),0 8px 18px rgba(224,31,38,.3)}
+  .cta::after{content:"";position:absolute;top:0;bottom:0;width:55%;left:-70%;
+       background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+       transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
+  @keyframes ctaPulse{0%,100%{box-shadow:0 5px 0 var(--red-dark),0 16px 32px rgba(224,31,38,.30)}
+                      50%{box-shadow:0 5px 0 var(--red-dark),0 16px 42px rgba(224,31,38,.55)}}
+  @keyframes shine{0%,55%{left:-70%}85%,100%{left:130%}}
+  .cta-note{text-align:center;font-weight:700;color:var(--muted);font-size:.92rem;margin:14px 0 0}
+  .cta-note b{color:var(--green)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:38px 0 8px;text-align:center}
+  .hero h1{font-size:clamp(2rem,8.4vw,2.85rem);line-height:1.12;font-weight:900;letter-spacing:-.02em;margin:0 0 16px}
+  .hero h1 .red{color:var(--red)}
+  .hero .sub{color:var(--muted);font-size:1.04rem;line-height:1.55;font-weight:600;margin:0 auto 26px;max-width:26em}
+  .hero .sub b{color:var(--ink)}
+
+  /* ---------- video player ---------- */
+  .player{position:relative;max-width:330px;margin:0 auto 26px;aspect-ratio:9/15.4;border-radius:22px;overflow:hidden;
+          background:#1a0f0a;box-shadow:0 28px 55px rgba(60,30,5,.35);cursor:pointer;text-align:left}
+  .player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pv-prog{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:5;background:rgba(255,255,255,.25)}
+  .pv-prog i{display:block;height:100%;width:0;background:var(--red)}
+  .player::after{content:"";position:absolute;inset:0;pointer-events:none;
+       background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 26%,transparent 62%,rgba(0,0,0,.55))}
+  .pv-badge{position:absolute;top:14px;left:14px;z-index:4;background:var(--green);color:#fff;
+       font-weight:900;font-size:.82rem;border-radius:999px;padding:7px 16px;border:2px solid rgba(255,255,255,.85);
+       white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .pv-mute{position:absolute;top:14px;right:12px;z-index:4;background:rgba(0,0,0,.55);color:#fff;font-weight:800;
+       font-size:.72rem;border-radius:999px;padding:5px 10px;display:flex;gap:5px;align-items:center}
+  .pv-segs{position:absolute;top:52px;left:14px;right:14px;z-index:4;display:flex;gap:5px}
+  .pv-segs i{flex:1;height:3.5px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+  .pv-segs i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+  .pv-segs i.done b{transform:scaleX(1)}
+  .pv-segs i.run b{animation:segfill 3.8s linear forwards}
+  @keyframes segfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .pv-sound{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);z-index:5;width:82px;height:82px;
+       border-radius:50%;border:0;background:var(--green);color:#fff;font-size:2rem;cursor:pointer;
+       display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .pv-sound::before,.pv-sound::after{content:"";position:absolute;inset:0;border-radius:50%;
+       border:3px solid rgba(255,255,255,.75);animation:ring 1.9s ease-out infinite}
+  .pv-sound::after{animation-delay:.95s}
+  @keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.75);opacity:0}}
+  .pv-sound.hide{display:none}
+  .pv-touch{position:absolute;top:calc(46% + 58px);left:0;right:0;z-index:5;text-align:center;color:#fff;
+       font-weight:900;font-size:.98rem;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
+  .pv-touch.hide{display:none}
+  .pv-cap{position:absolute;left:16px;right:16px;bottom:52px;z-index:4;text-align:center;color:#ffd94d;
+       font-weight:900;font-size:1.06rem;line-height:1.3;text-transform:uppercase;
+       text-shadow:0 2px 0 rgba(0,0,0,.85),0 4px 14px rgba(0,0,0,.7);pointer-events:none}
+  .pv-cap span{display:inline-block;animation:capIn .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes capIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+  .pv-ex{position:absolute;left:14px;bottom:14px;z-index:4;background:rgba(0,0,0,.55);color:#fff;font-weight:700;
+       font-size:.76rem;border-radius:8px;padding:5px 10px}
+  .pv-paused{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:rgba(0,0,0,.35);
+       color:#fff;font-size:3rem;pointer-events:none}
+  .player.paused .pv-paused{display:grid}
+
+  /* ---------- sections ---------- */
+  section{padding:46px 0 6px}
+  h2.title{font-size:clamp(1.75rem,6.6vw,2.3rem);line-height:1.14;font-weight:900;letter-spacing:-.02em;margin:0 0 18px}
+  .body-txt{font-size:1.05rem;line-height:1.65;font-weight:550;color:#2c312c;margin:0 0 16px}
+  .body-txt.green{color:var(--green);font-weight:800}
+
+  .steps{display:grid;gap:14px;margin-top:6px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;gap:16px;
+        align-items:flex-start;box-shadow:0 8px 22px rgba(90,70,20,.06);transition:transform .25s,box-shadow .25s}
+  .step:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(90,70,20,.12)}
+  .step .n{flex:none;width:46px;height:46px;border-radius:13px;background:var(--green);color:#fff;font-weight:900;
+       font-size:1.25rem;display:grid;place-items:center}
+  .step h3{margin:2px 0 6px;font-size:1.08rem}
+  .step p{margin:0;color:var(--muted);font-weight:600;line-height:1.55;font-size:.97rem}
+
+  /* ---------- offer card ---------- */
+  .offer{background:linear-gradient(180deg,#f2fbf4,#fffdf7 34%);border:2.5px solid var(--green);border-radius:24px;
+       padding:30px 24px 26px;margin-top:14px;box-shadow:0 26px 50px rgba(6,61,34,.16)}
+  .offer h2{font-size:clamp(1.35rem,5.6vw,1.7rem);font-weight:900;text-transform:uppercase;text-align:center;
+       line-height:1.2;margin:0 0 22px;letter-spacing:-.01em}
+  .checks{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:15px}
+  .checks li{display:flex;gap:12px;align-items:flex-start;font-weight:650;font-size:1rem;line-height:1.45}
+  .checks .tick{flex:none;width:25px;height:25px;border-radius:50%;background:var(--green);color:#fff;display:grid;
+       place-items:center;font-size:.8rem;font-weight:900;margin-top:1px}
+  .rv.in .checks .tick{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+  .rv.in .checks li:nth-child(2) .tick{animation-delay:.1s}
+  .rv.in .checks li:nth-child(3) .tick{animation-delay:.2s}
+  .rv.in .checks li:nth-child(4) .tick{animation-delay:.3s}
+  .rv.in .checks li:nth-child(5) .tick{animation-delay:.4s}
+  .rv.in .checks li:nth-child(6) .tick{animation-delay:.5s}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+  .form-title{font-weight:900;font-size:1rem;margin:26px 0 4px}
+  .form-title span{font-weight:600;color:var(--muted)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .field{display:grid;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-weight:800;font-size:.86rem}
+  .field label small{color:var(--muted);font-weight:700}
+  .field input[type=text],.field input[type=number]{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
+       font-size:1rem;font-weight:600;background:#fff;color:var(--ink);width:100%}
+  .field input:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .field input.err{border-color:var(--red);outline-color:rgba(224,31,38,.3);animation:shake .35s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .photo-btn{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--green);border-radius:12px;
+       padding:11px 14px;cursor:pointer;font-weight:700;background:#f2fbf4;min-height:52px}
+  .photo-btn img{width:38px;height:38px;border-radius:9px;object-fit:cover;display:none}
+  .photo-btn input{display:none}
+  .qty{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .qty button{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:15px 6px 12px;cursor:pointer;
+       color:var(--ink);position:relative;transition:border-color .15s,transform .15s}
+  .qty button:hover{transform:translateY(-2px)}
+  .qty button.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset;background:#fdf1ec}
+  .qty .flag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;
+       font-weight:900;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;
+       padding:3px 9px;white-space:nowrap}
+  .qty b{display:block;font-size:.95rem}
+  .qty span{display:block;color:var(--muted);font-weight:600;font-size:.74rem;line-height:1.35;margin:4px 0 6px}
+  .qty .pr{color:var(--red);font-weight:900;font-size:1rem}
+  .summary{border-top:1.5px solid var(--line);margin-top:20px;padding-top:16px;display:grid;gap:10px;font-weight:700;font-size:.95rem}
+  .summary .row{display:flex;justify-content:space-between;gap:14px}
+  .summary .r{color:var(--red);font-weight:900}
+  .summary .g{color:var(--green);font-weight:900}
+  .summary .strike{text-decoration:line-through;color:var(--muted)}
+
+  .price{text-align:center;margin:26px 0 20px}
+  .price .less{color:var(--muted);font-weight:600;font-size:.95rem;margin:0 0 8px}
+  .price .old{color:#9aa096;text-decoration:line-through;font-weight:800}
+  .price .from{font-weight:800;font-size:.9rem;margin-top:6px}
+  .price .now{font-size:clamp(3.2rem,14vw,4.2rem);font-weight:900;line-height:1.02;color:var(--green-dark);letter-spacing:-.02em}
+  .price .pix{color:var(--muted);font-weight:650;font-size:.92rem}
+
+  .preview{display:none;margin-top:22px;border:1.5px solid var(--green);border-radius:18px;overflow:hidden;background:#f2fbf4}
+  .preview.show{display:block;animation:capIn .5s cubic-bezier(.2,1.3,.4,1)}
+  .preview .pv-head{background:var(--green-dark);color:#fff;padding:13px 18px;font-weight:900;text-transform:uppercase;
+       letter-spacing:.04em;font-size:.84rem}
+  .preview .pv-body{padding:20px;display:flex;gap:16px;align-items:flex-start}
+  .preview .pv-photo{flex:none;width:78px;height:78px;border-radius:13px;object-fit:cover;display:none;border:2px solid var(--green)}
+  .preview .pv-star{flex:none;width:78px;height:78px;border-radius:13px;background:radial-gradient(circle at 50% 38%,#ffe9a8,#d9a441);
+       display:grid;place-items:center;font-size:2rem;color:#7a5a12}
+  .preview .pv-txt{font-size:1.05rem;line-height:1.6;font-weight:600;color:#233028;margin:0}
+  .preview .pv-txt b{color:var(--red)}
+  .preview .pv-foot{padding:0 20px 20px}
+
+  /* ---------- quiz separado, em tela cheia (como nos prints) ---------- */
+  body.quiz-open{padding-bottom:0}
+  .quiz-screen{min-height:100dvh;background:var(--bg)}
+  .quiz-screen[hidden],#salesPage[hidden]{display:none}
+  .q-closebar{display:flex;justify-content:flex-end;padding:16px 0 2px}
+  .q-close{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);
+       border-radius:999px;padding:9px 18px;font-weight:800;font-size:.92rem;color:var(--ink);cursor:pointer;
+       box-shadow:0 3px 0 #e9dfc9;transition:transform .15s}
+  .q-close:hover{transform:translateY(-2px)}
+  .quiz{margin-top:10px;background:transparent;border:0;padding:6px 2px 40px}
+  .q-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .q-back{flex:none;width:38px;height:38px;border:0;background:none;font-size:1.7rem;font-weight:900;color:var(--ink);
+       cursor:pointer;line-height:1;padding:0}
+  .q-back:disabled{opacity:.22;cursor:default}
+  .q-prog{flex:1;height:11px;border-radius:999px;background:#eae1cc;overflow:hidden}
+  .q-prog i{display:block;height:100%;width:12.5%;border-radius:999px;background:linear-gradient(90deg,#12a150,var(--green));
+       transition:width .55s cubic-bezier(.22,.8,.3,1)}
+  .q-count{flex:none;font-weight:800;color:var(--muted);font-size:.95rem;min-width:2.6em;text-align:right}
+  .q-sum{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:16px;display:flex;gap:16px;
+       align-items:flex-start;margin-bottom:26px}
+  .q-sum img{flex:none;width:70px;height:92px;border-radius:13px;object-fit:cover;border:2.5px solid #1c1c1c}
+  .q-sum h4{margin:4px 0 8px;font-size:1.12rem;letter-spacing:-.01em}
+  .q-sum ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+  .q-sum li{display:flex;gap:8px;align-items:center;font-weight:600;color:#3d443d;font-size:.95rem;line-height:1.3;
+       animation:capIn .45s cubic-bezier(.2,1.4,.4,1)}
+  .q-sum .tick{flex:none;width:21px;height:21px;border-radius:50%;background:var(--green);color:#fff;display:grid;
+       place-items:center;font-size:.66rem;font-weight:900}
+  .q-body{animation:qIn .45s cubic-bezier(.22,.8,.3,1)}
+  @keyframes qIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  .q-title{text-align:center;font-size:clamp(1.5rem,6vw,1.85rem);font-weight:900;line-height:1.18;letter-spacing:-.02em;margin:0 0 12px}
+  .q-sub{text-align:center;color:var(--muted);font-weight:600;font-size:1.02rem;line-height:1.55;margin:0 auto 24px;max-width:24em}
+  .q-input{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:17px 18px;font-size:1.12rem;
+       font-weight:700;background:#fff;color:var(--ink);text-align:center}
+  .q-input:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .q-input.err{border-color:var(--red);animation:shake .35s}
+  .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .q-opt{background:#fff;border:1.5px solid var(--line);border-radius:17px;padding:19px 10px;cursor:pointer;color:var(--ink);
+       font-weight:800;font-size:1.02rem;line-height:1.3;box-shadow:0 4px 0 #e9dfc9;
+       transition:transform .13s,background .15s,color .15s,border-color .15s}
+  .q-opt:hover{transform:translateY(-2px)}
+  .q-opt:active{transform:translateY(2px);box-shadow:0 1px 0 #e9dfc9}
+  .q-opt.sel{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-dark)}
+  .q-opts.c4{grid-template-columns:repeat(4,1fr)}
+  .q-opts.c4 .q-opt{border-radius:999px;padding:15px 3px;font-size:.94rem}
+  .q-opt.wide{grid-column:1/-1;border-radius:999px}
+  .q-opts.wide{grid-template-columns:1fr}
+  .q-opts.wide .q-opt{text-align:left;padding:20px 22px;border-radius:19px}
+  .q-opts.c3{grid-template-columns:repeat(3,1fr)}
+  .q-opts.c3 .q-opt{padding:16px 5px 13px;font-size:.9rem;min-width:0;overflow-wrap:break-word}
+  .q-opt .emo{display:block;font-size:2.35rem;line-height:1.15;margin-bottom:7px}
+  .q-opt .emo-l{font-size:1.7rem;margin-right:12px;vertical-align:-4px}
+  .q-more{display:block;margin:20px auto 0;background:none;border:0;cursor:pointer;color:var(--green);font-weight:800;
+       font-size:1.02rem;text-decoration:underline;text-underline-offset:3px}
+  .q-skip{display:block;margin:14px auto 0;background:none;border:0;cursor:pointer;color:var(--muted);font-weight:700;
+       font-size:.98rem;text-decoration:underline;text-underline-offset:3px}
+  .q-continue{width:100%;margin-top:26px;border:0;cursor:pointer;border-radius:999px;padding:20px 22px;color:#fff;
+       font-weight:900;font-size:1.12rem;background:linear-gradient(180deg,#f02830,var(--red));
+       box-shadow:0 5px 0 var(--red-dark),0 16px 32px rgba(224,31,38,.3);transition:transform .15s,background .2s}
+  .q-continue:hover:not(:disabled){transform:translateY(-2px)}
+  .q-continue:disabled{background:#f3a8ae;box-shadow:none;cursor:default}
+  .q-label{text-align:center;font-weight:800;font-size:1.02rem;margin:26px 0 14px}
+  .q-label span{color:var(--muted);font-weight:600}
+  .q-colors{display:flex;flex-wrap:wrap;justify-content:center;gap:11px}
+  .q-colors button{width:46px;height:46px;border-radius:50%;cursor:pointer;border:2px solid #fff;
+       box-shadow:0 0 0 1.5px var(--line);transition:transform .15s;padding:0}
+  .q-colors button.sel{box-shadow:0 0 0 3px var(--red);transform:scale(1.14)}
+  .q-proud{text-align:center}
+  .q-proud img,.q-proud video{display:block;width:min(320px,86%);aspect-ratio:1/1;object-fit:cover;border-radius:26px;margin:0 auto 20px;
+       box-shadow:0 24px 48px rgba(60,30,5,.3);background:#2b0d0d}
+  .q-seal{display:inline-flex;gap:7px;align-items:center;background:#dcf2e2;color:var(--green-dark);font-weight:900;
+       border-radius:999px;padding:9px 18px;margin-bottom:18px}
+  .q-final .preview{display:block;margin-top:0}
+  @media (max-width:420px){
+    .quiz{padding:6px 0 36px}
+    .q-opts.c4 .q-opt{font-size:.82rem;padding:13px 1px}
+    .q-opt{font-size:.95rem;padding:17px 7px}
+    .q-sum img{width:58px;height:78px}
+  }
+
+  /* ---------- quiz: telas finais ---------- */
+  .q-offer{display:none;background:linear-gradient(90deg,#0a7a3c,#0b8a44);color:#fff;text-align:center;
+       font-weight:800;line-height:1.45;padding:14px 18px;font-size:.97rem}
+  .q-offer.show{display:block}
+  .q-offer .hl{color:#ffd94d}
+  .q-offer .timer{display:inline-block;background:rgba(0,0,0,.28);border-radius:8px;padding:1px 10px;margin-left:4px;
+       font-variant-numeric:tabular-nums}
+  .q-photo{display:grid;place-items:center;gap:12px;background:#fff;border:2.5px dashed #d8cdb2;border-radius:22px;
+       padding:44px 20px;cursor:pointer;text-align:center}
+  .q-photo .cam{font-size:3rem;line-height:1}
+  .q-photo b{color:#6b6f66;font-size:1.12rem}
+  .q-photo img{width:150px;height:150px;object-fit:cover;border-radius:18px;border:3px solid var(--green)}
+  .q-photo input{display:none}
+  .q-lock{text-align:center;color:var(--muted);font-weight:600;line-height:1.55;margin:18px 6px 0;font-size:.95rem}
+  .cert-wrap{background:repeating-linear-gradient(45deg,var(--red) 0 16px,#fff 16px 32px);padding:14px;border-radius:6px;
+       box-shadow:0 22px 44px rgba(90,40,10,.22);margin-top:6px}
+  .cert{position:relative;background:#fdf6e3;border:2px solid #e3cf9e;text-align:center;padding:30px 20px 22px;overflow:hidden}
+  .cert .holly{position:absolute;top:8px;font-size:2rem;line-height:1}
+  .cert .holly.l{left:10px;transform:rotate(-18deg)}
+  .cert .holly.r{right:10px;transform:scaleX(-1) rotate(-18deg)}
+  .cert .pn{color:#b07d2b;font-weight:800;font-size:1.05rem;margin:0 0 4px}
+  .cert h3{color:#c81e24;font-size:clamp(1.7rem,7vw,2.2rem);font-weight:900;margin:0 0 16px;letter-spacing:-.01em}
+  .cert .lista{display:inline-block;background:#2e9e4f;color:#fff;font-weight:900;border-radius:8px;padding:9px 20px;margin-bottom:20px}
+  .cert p{font-weight:650;color:#4a3b22;line-height:1.55;margin:0 0 8px}
+  .cert .nome{color:#c81e24;font-size:clamp(2.2rem,10vw,3.1rem);font-weight:900;line-height:1.1;margin:6px 0 14px;
+       border-bottom:2px solid #d9c48d;padding-bottom:14px}
+  .cert .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;text-align:left}
+  .cert .sign{color:#24448c;font-weight:900;font-size:1.25rem;border-bottom:2px solid #8a6a35;padding:0 18px 4px 2px}
+  .cert .sign-l{color:#8a6a35;font-size:.8rem;font-weight:700;text-align:center;margin-top:4px}
+  .cert .seal{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;text-align:center;
+       background:radial-gradient(circle at 35% 30%,#ffe9a8,#e9b94e 62%,#c9932c);color:#7a4d12;font-weight:900;
+       font-size:.82rem;line-height:1.25;transform:rotate(-8deg);box-shadow:0 10px 24px rgba(180,130,30,.4)}
+  .cert .chars{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;font-size:3.4rem;line-height:1}
+  .cert .chars .santa{background:#3d0d14;border-radius:22px;padding:12px 16px}
+  .cert-price{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+  .cert-price .old{color:#9aa096;text-decoration:line-through;font-weight:800;font-size:1.2rem}
+  .cert-price .free{background:var(--red);color:#fff;font-weight:900;border-radius:999px;padding:10px 20px;text-transform:uppercase}
+  .q-loading{text-align:center;padding:34px 6px 26px}
+  .q-loading svg{width:190px;height:190px;filter:drop-shadow(0 18px 30px rgba(160,20,25,.35));animation:sealPulse 1.6s ease-in-out infinite}
+  @keyframes sealPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .q-loading h3{font-size:1.55rem;font-weight:900;line-height:1.3;margin:30px 0 28px;letter-spacing:-.01em}
+  .load-bar{position:relative;height:15px;border-radius:999px;background:#eae1cc}
+  .load-bar i{display:block;height:100%;width:0;border-radius:999px;animation:loadFill 3.4s linear forwards;
+       background:repeating-linear-gradient(45deg,var(--red) 0 14px,#fff 14px 20px,var(--green) 20px 34px,#fff 34px 40px)}
+  @keyframes loadFill{from{width:0}to{width:100%}}
+  .load-bar .star{position:absolute;top:50%;left:0;transform:translate(-50%,-54%);font-size:1.5rem;color:#e9b94e;
+       text-shadow:0 1px 0 #fff;animation:loadStar 3.4s linear forwards}
+  @keyframes loadStar{from{left:0}to{left:100%}}
+  .q-ready{display:block;width:fit-content;margin:0 auto 16px;background:#dcf2e2;color:var(--green-dark);font-weight:900;
+       border-radius:999px;padding:9px 20px}
+  .prev-player{position:relative;max-width:320px;margin:0 auto;aspect-ratio:9/15.4;border-radius:24px;overflow:hidden;
+       background:#1a0f0a;box-shadow:0 28px 55px rgba(60,30,5,.35);cursor:pointer}
+  .prev-player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .prev-player .wm{position:absolute;inset:-20% -10%;display:grid;align-content:space-around;pointer-events:none;z-index:3}
+  .prev-player .wm span{transform:rotate(-32deg);color:rgba(255,255,255,.34);font-weight:900;font-size:2.6rem;
+       letter-spacing:.14em;text-align:center}
+  .prev-title{position:absolute;top:22px;left:14px;right:14px;z-index:4;text-align:center;color:#ffe9a8;font-weight:800;
+       text-shadow:0 2px 12px rgba(0,0,0,.75);line-height:1.3}
+  .prev-title b{display:block;color:#fff;font-size:1.65rem;font-weight:900}
+  .prev-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;width:96px;height:96px;
+       border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;
+       box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .prev-play::before{content:"";border-left:30px solid var(--red);border-top:19px solid transparent;
+       border-bottom:19px solid transparent;margin-left:8px}
+  .prev-play.hide{display:none}
+  .plan{position:relative;background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px 22px;margin-top:18px;
+       cursor:pointer;text-align:left;width:100%;color:var(--ink);box-shadow:0 4px 0 #e9dfc9;transition:border-color .15s,transform .15s}
+  .plan:hover{transform:translateY(-2px)}
+  .plan.sel{border-color:var(--red);background:#fff8f6;box-shadow:0 4px 0 #f3c1c4}
+  .plan .flag{position:absolute;top:-15px;right:18px;background:var(--green);color:#fff;font-weight:900;border-radius:999px;
+       padding:7px 16px;font-size:.88rem}
+  .plan h3{margin:0 44px 8px 0;font-size:1.45rem;font-weight:900}
+  .plan .desc{color:var(--muted);font-weight:600;line-height:1.55;margin:0 0 16px}
+  .plan ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:11px;font-weight:650;line-height:1.45}
+  .plan li{display:flex;gap:11px}
+  .plan li .ok{color:var(--green);font-weight:900}
+  .plan li.off{color:#a8a294}
+  .plan .pr-row{display:flex;align-items:baseline;gap:14px}
+  .plan .old{color:#9aa096;text-decoration:line-through;font-weight:800;font-size:1.1rem}
+  .plan .pr{color:var(--red);font-weight:900;font-size:2.2rem;letter-spacing:-.02em}
+  .plan .radio{position:absolute;top:22px;right:20px;width:36px;height:36px;border-radius:50%;border:2.5px solid #ddd2b8;
+       display:grid;place-items:center;color:#fff;font-weight:900}
+  .plan.sel .radio{background:var(--red);border-color:var(--red)}
+  .extra{display:flex;align-items:center;gap:18px}
+  .extra .gifts{font-size:2rem;letter-spacing:-.35em;flex:none;min-width:74px}
+  .extra h3{margin:0 44px 4px 0;font-size:1.25rem}
+  .extra .desc{margin:0}
+  .q-final-sum{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
+  .q-final-sum .row{display:flex;justify-content:space-between;gap:16px;font-weight:700;padding:9px 0}
+  .q-final-sum .row+.row{border-top:1px solid var(--line)}
+  .q-final-sum .total{font-size:1.2rem;font-weight:900}
+  .q-final-sum .total span:last-child{color:var(--red);font-size:1.7rem}
+  .q-final-sum .g{color:var(--green);font-weight:900}
+
+  /* ---------- quiz: pagamento Pix (estilo Kit de Natal) ---------- */
+  .pix-card{background:#fff;border:2px solid var(--green);border-radius:22px;padding:26px 22px;margin-top:20px;
+       text-align:center;box-shadow:0 22px 44px rgba(6,61,34,.14)}
+  .pix-card .pix-kicker{font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-size:.86rem;margin:0}
+  .pix-card .pix-valor{font-size:clamp(2.6rem,12vw,3.4rem);font-weight:900;color:var(--green-dark);line-height:1.1;margin:6px 0 2px;letter-spacing:-.02em}
+  .pix-card .pix-para{color:var(--muted);font-weight:650;margin:0 0 20px}
+  .pix-card .pix-para b{color:var(--ink)}
+  .pix-qr{width:228px;min-height:228px;margin:0 auto;background:#fff;border:1.5px solid var(--line);border-radius:16px;
+       padding:14px;display:grid;place-items:center}
+  .pix-qr img,.pix-qr canvas{width:200px !important;height:200px !important}
+  .pix-qr .pix-qr-fallback{color:var(--muted);font-weight:700;line-height:1.5;padding:20px 6px}
+  .pix-expire{font-weight:800;color:var(--red);margin:16px 0 0;font-variant-numeric:tabular-nums}
+  .pix-code-label{text-align:left;font-weight:900;margin:24px 0 10px}
+  .pix-code{background:#faf6ec;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;
+       font-size:.82rem;font-weight:600;line-height:1.55;word-break:break-all;color:#3d443d;max-height:104px;overflow:auto}
+  .pix-copy{width:100%;margin-top:14px;border:0;cursor:pointer;border-radius:999px;padding:18px 22px;color:#fff;
+       font-weight:900;font-size:1.05rem;background:linear-gradient(180deg,#12a150,var(--green));
+       box-shadow:0 5px 0 var(--green-dark),0 16px 32px rgba(11,122,62,.3);transition:transform .15s,background .2s}
+  .pix-copy:hover{transform:translateY(-2px)}
+  .pix-copy.copied{background:linear-gradient(180deg,#0b8a44,var(--green-dark))}
+  .pix-steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:16px;text-align:left}
+  .pix-steps li{display:flex;gap:14px;align-items:flex-start;font-weight:600;line-height:1.55;color:#2c312c}
+  .pix-steps .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:900;
+       display:grid;place-items:center}
+  .pix-note{margin:24px 0 0;background:#e6f4ea;border:1.5px solid #bfe3cc;border-radius:16px;padding:16px 18px;
+       font-weight:650;line-height:1.6;color:#2c3a30;text-align:left}
+  .pix-seals{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
+  .pix-seals span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 15px;
+       font-weight:800;font-size:.86rem;color:#3d443d}
+  .pix-paid{width:100%;margin-top:24px}
+  .done-check{width:104px;height:104px;border-radius:50%;background:var(--green);color:#fff;font-size:3.2rem;font-weight:900;
+       display:grid;place-items:center;margin:14px auto 24px;box-shadow:0 20px 40px rgba(11,122,62,.35);
+       animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+  .done-card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;text-align:left}
+  .done-card .row{display:flex;justify-content:space-between;gap:16px;font-weight:700;padding:9px 0}
+  .done-card .row+.row{border-top:1px solid var(--line)}
+  .done-card .g{color:var(--green);font-weight:900}
+
+  .guarantee{margin-top:20px;background:#e6f4ea;border:1.5px solid #bfe3cc;border-radius:18px;padding:18px;
+       display:flex;gap:16px;align-items:center}
+  .guarantee .days{flex:none;width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;
+       display:grid;place-items:center;text-align:center;line-height:1}
+  .guarantee .days b{font-size:1.35rem;display:block}
+  .guarantee .days small{font-size:.58rem;font-weight:900;letter-spacing:.1em}
+  .guarantee p{margin:0;font-weight:600;line-height:1.55;font-size:.95rem;color:#2c3a30}
+
+  /* ---------- FAQ ---------- */
+  .faq{display:grid;gap:12px;margin-top:6px}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+       transition:border-color .2s}
+  .faq details[open]{border-color:var(--green)}
+  .faq summary{cursor:pointer;font-weight:800;padding:18px 20px;list-style:none;display:flex;
+       justify-content:space-between;gap:14px;align-items:center;font-size:1rem}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";color:var(--red);font-size:1.45rem;font-weight:900;flex:none;
+       transition:transform .3s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq .a{padding:0 20px 20px;color:var(--muted);font-weight:600;line-height:1.65;animation:faqIn .35s ease}
+  @keyframes faqIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  /* ---------- final ---------- */
+  .final{margin-top:56px;position:relative;overflow:hidden;text-align:center;color:#fff;
+       background:radial-gradient(700px 380px at 50% -10%,#128a4b,transparent 65%),
+                  linear-gradient(180deg,#0a6b38,var(--green-deep));padding:64px 0 30px}
+  .final .dots{position:absolute;inset:0;pointer-events:none;opacity:.35;
+       background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.4px);background-size:26px 26px}
+  .snowfall{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .snowfall i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+  @keyframes fall{0%{transform:translate3d(0,-12px,0)}100%{transform:translate3d(var(--sway,20px),110%,0);top:105%}}
+  .final .inner{position:relative;z-index:2}
+  .final h2{font-size:clamp(1.9rem,7.4vw,2.6rem);font-weight:900;line-height:1.16;letter-spacing:-.02em;margin:0 0 18px}
+  .final p{color:#dff0e3;font-weight:600;line-height:1.65;margin:0 auto 16px;max-width:30em}
+  .final .sign{font-weight:900;color:#fff;margin-bottom:28px}
+  .final .cta-note{color:#cfe6d5}
+  .final .cta-note b{color:#fff}
+  footer{position:relative;z-index:2;margin-top:52px;color:#b9d6c2;font-size:.82rem;font-weight:600;line-height:1.7}
+  footer a{color:#dff0e3}
+
+  /* ---------- sticky bar ---------- */
+  .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(250,246,236,.97);
+       border-top:1px solid var(--line);transform:translateY(115%);transition:transform .45s cubic-bezier(.22,.8,.3,1);
+       padding:12px 20px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sticky.show{transform:none}
+  .sticky .in{max-width:520px;margin:0 auto}
+  .sticky .cta{padding:16px 18px;font-size:.95rem}
+
+  @media (max-width:420px){
+    .fields{grid-template-columns:1fr}
+    .preview .pv-body{flex-direction:column}
+    .qty span{display:none}
+    .qty .pr{display:block}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="salesPage">
+
+<!-- ================= HERO + VÍDEO ================= -->
+<header class="hero">
+  <div class="col">
+    <h1 class="rv">O <span class="red">Papai Noel</span> vai dizer o <span class="red">nome da sua criança</span> neste Natal</h1>
+    <p class="sub rv">Um vídeo do Papai Noel feito só para ela: você monta <b>em 2 minutinhos</b> e vê a prévia antes de pagar.</p>
+
+    <div class="player rv" id="player" role="button" tabindex="0" aria-label="Vídeo de exemplo do Papai Noel falando. Toque para ouvir, pausar ou continuar.">
+      <video id="pvVideo" src="assets/ad62d9f742.mp4" poster="assets/4486917b39.jpg"
+             autoplay muted loop playsinline preload="metadata"></video>
+
+      <span class="pv-badge">Exemplo do recado</span>
+      <span class="pv-mute" id="pvMute">🔇 sem som</span>
+
+      <button class="pv-sound" id="pvSound" type="button" aria-label="Toque para ouvir o recado do Papai Noel">🔊</button>
+      <div class="pv-touch" id="pvTouch">Toque para ouvir o recado<br />do Papai Noel</div>
+
+      <span class="pv-ex">Exemplo: o Papai Noel falando</span>
+      <div class="pv-paused" aria-hidden="true">▶</div>
+      <div class="pv-prog" aria-hidden="true"><i id="pvProg"></i></div>
+    </div>
+
+    <button class="cta" type="button" data-open-quiz>Criar o recado da minha criança <span aria-hidden="true">→</span></button>
+    <p class="cta-note"><b>✓</b> Leva 2 minutinhos · Prévia grátis antes de pagar</p>
+  </div>
+</header>
+
+<!-- ================= EMOCIONAL ================= -->
+<section>
+  <div class="col">
+    <h2 class="title rv">O brinquedo vai parar no fundo do armário. Esse momento, não.</h2>
+    <p class="body-txt rv">O carrinho quebra, a boneca some debaixo da cama, o jogo cansa em duas semanas. O que fica é o dia em que o Papai Noel abriu a cartinha, chamou a sua criança pelo nome e contou o que ela conquistou no ano.</p>
+    <p class="body-txt green rv">É o Natal que ela vai contar para os filhos dela um dia. E quem faz essa mágica acontecer é você.</p>
+  </div>
+</section>
+
+<!-- ================= COMO FUNCIONA ================= -->
+<section>
+  <div class="col">
+    <h2 class="title rv">Como funciona</h2>
+    <div class="steps">
+      <div class="step rv"><span class="n">1</span><div>
+        <h3>Você conta sobre a criança</h3>
+        <p>Nome, idade, o que ela conquistou no ano e o presente que pediu. Uma foto, se quiser. São 2 minutinhos no celular.</p>
+      </div></div>
+      <div class="step rv"><span class="n">2</span><div>
+        <h3>Você assiste à prévia na hora</h3>
+        <p>O Papai Noel abre a cartinha e fala o nome dela. Você vê antes de pagar.</p>
+      </div></div>
+      <div class="step rv"><span class="n">3</span><div>
+        <h3>O vídeo completo chega na hora</h3>
+        <p>Num link só seu, para assistir no celular, no computador ou na TV, baixar e mandar para os avós no WhatsApp.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OFERTA ================= -->
+<section id="montar">
+  <div class="col">
+    <div class="offer rv">
+      <h2>Tudo o que a sua criança recebe</h2>
+      <ul class="checks">
+        <li><span class="tick">✓</span><span>O Papai Noel lendo a cartinha e falando o nome dela</span></li>
+        <li><span class="tick">✓</span><span>O Livro Mágico do Polo Norte com o nome, a idade e a foto</span></li>
+        <li><span class="tick">✓</span><span>O Relatório dos Duendes com o que ela conquistou no ano</span></li>
+        <li><span class="tick">✓</span><span>O presente que ela pediu, saindo do saco do Papai Noel</span></li>
+        <li><span class="tick">✓</span><span>Certificado de Criança Bem-Comportada de brinde</span></li>
+        <li><span class="tick">✓</span><span>Link exclusivo para assistir, baixar e compartilhar</span></li>
+      </ul>
+
+      <div class="price">
+        <p class="less">Vídeo completo de <span class="old">R$ 49,90</span> por apenas</p>
+        <div class="now">R$ 9,90</div>
+        <p class="pix">ou o Recadinho por <b>R$ 4,90</b> · pagamento único no Pix</p>
+      </div>
+
+      <button class="cta" type="button" data-open-quiz>Montar o vídeo agora <span aria-hidden="true">→</span></button>
+      <p class="cta-note"><b>✓</b> Leva 2 minutinhos · Prévia grátis antes de pagar</p>
+
+      <div class="guarantee">
+        <span class="days"><span><b>7</b><small>dias</small></span></span>
+        <p><b>Garantia do Polo Norte.</b> Se o vídeo não emocionar a sua família, é só avisar em até 7 dias e devolvemos todo o seu dinheiro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DÚVIDAS ================= -->
+<section>
+  <div class="col">
+    <h2 class="title rv">Dúvidas</h2>
+    <div class="faq">
+      <details class="rv"><summary>Quanto tempo demora para ficar pronto?</summary><div class="a">A prévia é gerada em poucos minutos. Depois da confirmação do Pix, o vídeo completo é liberado na hora, em um link exclusivo para assistir e baixar.</div></details>
+      <details class="rv"><summary>Funciona no celular e na TV?</summary><div class="a">Sim. O link abre no celular, no computador e no navegador da Smart TV. Você também pode espelhar o celular na TV para assistir com toda a família reunida.</div></details>
+      <details class="rv"><summary>Para que idade é?</summary><div class="a">Para qualquer criança que ainda vive a magia do Natal — dos pequenininhos aos que já estão quase descobrindo o segredo. O recado é personalizado com nome, idade, conquista e presente.</div></details>
+      <details class="rv"><summary>Preciso mandar foto?</summary><div class="a">Não, a foto é opcional. Se enviar, ela aparece no Livro Mágico do Polo Norte. Se preferir não enviar, uma estrela dourada entra no lugar — a magia continua a mesma.</div></details>
+      <details class="rv"><summary>Dá para baixar o vídeo?</summary><div class="a">Dá. Na página do vídeo há um botão para baixar, guardar para sempre e compartilhar com avós, tios e toda a família pelo WhatsApp.</div></details>
+      <details class="rv"><summary>E se eu não gostar?</summary><div class="a">Você tem 7 dias de garantia do Polo Norte. Se o vídeo não emocionar sua família, avise a gente e devolvemos todo o seu dinheiro.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL ================= -->
+<div class="final">
+  <div class="dots" aria-hidden="true"></div>
+  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+  <div class="col inner">
+    <h2 class="rv">A fase da magia passa rápido.<br />A lembrança fica.</h2>
+    <p class="rv">Um dia, sua criança vai descobrir o segredo do Papai Noel. Mas vai guardar para sempre o Natal em que ele falou o nome dela.</p>
+    <p class="sign rv">Com carinho, do Polo Norte.</p>
+    <button class="cta rv" type="button" data-open-quiz>Criar o recado por R$ 4,90 <span aria-hidden="true">→</span></button>
+    <p class="cta-note"><b>✓</b> Leva 2 minutinhos · Garantia de 7 dias</p>
+    <footer>
+      Recado do Papai Noel · Correio do Polo Norte<br />
+      Vídeo de personagem, feito com tecnologia, incluindo inteligência artificial
+    </footer>
+  </div>
+</div>
+
+<!-- ================= BARRA FIXA ================= -->
+<div class="sticky" id="sticky">
+  <div class="in">
+    <button class="cta" type="button" data-open-quiz>Criar o recado por R$ 4,90 <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+</div><!-- /salesPage -->
+
+<!-- ================= QUIZ (tela separada) ================= -->
+<section class="quiz-screen" id="quizScreen" hidden aria-label="Monte o recado do Papai Noel">
+  <div class="q-offer" id="qOffer"></div>
+  <div class="col">
+    <div class="q-closebar">
+      <button class="q-close" id="qClose" type="button" aria-label="Fechar o quiz e voltar para a página">✕ Voltar</button>
+    </div>
+    <div class="quiz" id="quiz">
+          <div class="q-top" id="qTop">
+            <button class="q-back" id="qBack" type="button" aria-label="Voltar à pergunta anterior">‹</button>
+            <div class="q-prog" aria-hidden="true"><i id="qProg"></i></div>
+            <span class="q-count" id="qCount">1 / 8</span>
+          </div>
+          <div class="q-sum" id="qSum">
+            <img src="assets/4486917b39.jpg" alt="Papai Noel" />
+            <div>
+              <h4>O vídeo do Papai Noel</h4>
+              <ul id="qSumList"></ul>
+            </div>
+          </div>
+          <div class="q-body" id="qBody"></div>
+          <button class="q-continue" id="qContinue" type="button" disabled>Continuar</button>
+        </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function brl(v){ return "R$ " + v.toFixed(2).replace(".", ","); }
+
+  /* ---------- reveal on scroll, staggered ---------- */
+  var rvEls = document.querySelectorAll(".rv");
+  if ("IntersectionObserver" in window && !reduced) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:.12, rootMargin:"0px 0px -6% 0px"});
+    rvEls.forEach(function(el, i){
+      el.style.transitionDelay = ((i % 4) * 90) + "ms";
+      io.observe(el);
+    });
+  } else {
+    rvEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---------- hero: vídeo de exemplo de verdade ---------- */
+  var player = document.getElementById("player");
+  var video = document.getElementById("pvVideo");
+  var soundBtn = document.getElementById("pvSound");
+  var soundOn = false;
+  if (reduced) { video.removeAttribute("autoplay"); video.pause(); player.classList.add("paused"); }
+  video.addEventListener("timeupdate", function(){
+    if (video.duration) document.getElementById("pvProg").style.width = (video.currentTime / video.duration * 100) + "%";
+  });
+  function enableSound(){
+    soundOn = true;
+    video.muted = false;
+    soundBtn.classList.add("hide");
+    document.getElementById("pvTouch").classList.add("hide");
+    document.getElementById("pvMute").innerHTML = "🔊 com som";
+    player.classList.remove("paused");
+    video.play();
+  }
+  soundBtn.addEventListener("click", function(e){ e.stopPropagation(); enableSound(); });
+  function toggleVideo(){
+    if (!soundOn) { enableSound(); return; }
+    if (video.paused) { video.play(); player.classList.remove("paused"); }
+    else { video.pause(); player.classList.add("paused"); }
+  }
+  player.addEventListener("click", toggleVideo);
+  player.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleVideo(); }
+  });
+
+  /* ---------- neve na seção final ---------- */
+  var snow = document.getElementById("snowfall");
+  if (snow && !reduced) {
+    for (var i = 0; i < 55; i++) {
+      var f = document.createElement("i");
+      var s = (Math.random() * 4 + 2).toFixed(1);
+      f.style.width = s + "px"; f.style.height = s + "px";
+      f.style.left = (Math.random() * 100) + "%";
+      f.style.opacity = (Math.random() * .7 + .25).toFixed(2);
+      f.style.setProperty("--sway", ((Math.random() * 70 - 35).toFixed(0)) + "px");
+      f.style.animationDuration = (Math.random() * 6 + 6).toFixed(1) + "s";
+      f.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+      snow.appendChild(f);
+    }
+  }
+
+  /* ---------- barra fixa ---------- */
+  var sticky = document.getElementById("sticky");
+  function onScroll(){ sticky.classList.toggle("show", window.scrollY > 560); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  /* ================= QUIZ ================= */
+  var S = { nome:"", genero:null, remetente:"", idade:"", conquistas:[], revela:null,
+            presente:"", presenteArt:"", cor:"", presenteTexto:"", combinados:[],
+            fotoURL:null, plano:"completo", extras:1 };
+  var screens = ["1","2","3","4","proud","5","6","7","8","cert","loading","preview","plans","extras","final","pix","done"];
+  var pos = 0, expanded = {}, loadTimer = null, countdownEnd = null, countdownTimer = null;
+
+  var quiz = document.getElementById("quiz");
+  var qBody = document.getElementById("qBody");
+  var qContinue = document.getElementById("qContinue");
+  var qBack = document.getElementById("qBack");
+  var qProg = document.getElementById("qProg");
+  var qCount = document.getElementById("qCount");
+  var qTop = document.getElementById("qTop");
+  var qSum = document.getElementById("qSum");
+  var qOffer = document.getElementById("qOffer");
+
+  function nome(){ return S.nome || "a criança"; }
+  function art(){ return S.genero === "m" ? "o " : S.genero === "f" ? "a " : ""; }
+  function de(){ return S.genero === "m" ? "do " : S.genero === "f" ? "da " : "de "; }
+  function com(){ return S.genero === "m" ? "com o " : S.genero === "f" ? "com a " : "com "; }
+  function N(){ return esc(nome()); }
+  function pedidoTxt(){
+    if (S.presenteTexto) return S.presenteTexto;
+    if (!S.presente) return "";
+    var t = (S.presenteArt ? S.presenteArt + " " : "") + S.presente.toLowerCase();
+    if (S.cor) t += " " + S.cor.toLowerCase();
+    return t;
+  }
+  function cap(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  function summaryItems(){
+    var items = [];
+    if (S.nome) items.push("Para " + S.nome);
+    if (S.remetente) items.push("Carta: " + S.remetente);
+    if (S.idade) items.push(S.idade === "Mais de 12" ? "Mais de 12 anos" : S.idade);
+    S.conquistas.forEach(function(c){ items.push(c); });
+    if (pedidoTxt()) items.push("Pediu: " + cap(pedidoTxt()));
+    S.combinados.forEach(function(c){ items.push("Combinado: " + c); });
+    if (S.fotoURL) items.push("Foto no Livro Mágico");
+    return items;
+  }
+  function renderSummary(){
+    document.getElementById("qSumList").innerHTML = summaryItems().map(function(t){
+      return '<li><span class="tick">✓</span><span>' + esc(t) + "</span></li>";
+    }).join("");
+  }
+
+  function opts(list, sel, cls, attr){
+    return '<div class="q-opts ' + (cls || "") + '">' + list.map(function(o){
+      var v = typeof o === "string" ? o : o.v, label = typeof o === "string" ? o : o.label;
+      var on = Array.isArray(sel) ? sel.indexOf(v) > -1 : sel === v;
+      return '<button type="button" class="q-opt' + (on ? " sel" : "") + '" data-' + attr + '="' + esc(v) + '">' + label + "</button>";
+    }).join("") + "</div>";
+  }
+  function title(t, sub){ return '<h3 class="q-title">' + t + "</h3>" + (sub ? '<p class="q-sub">' + sub + "</p>" : ""); }
+  function moreBtn(key, label){ return expanded[key] ? "" :
+    '<button type="button" class="q-more" data-more="' + key + '">' + label + "</button>"; }
+  function skipBtn(){ return '<button type="button" class="q-skip" data-skip="1">Pular esta pergunta</button>'; }
+
+  var REMETENTES = ["Mamãe","Papai","Mamãe e papai","Vovó","A família toda","Vovó e vovô"];
+  var REMETENTES_EXTRA = ["Titia","Titio","Tia e tio","Madrinha","Padrinho","Madrinha e padrinho","Bisavó","Bisavô",
+                          "Irmã","Irmão","Prima","Primo","Amigos da família","Vizinhos"];
+  var CONQUISTAS = ["Ajudou em casa","Foi bem na escola","Aprendeu a ler","Aprendeu a escrever o nome",
+    "Cuidou dos irmãos","Dividiu os brinquedos","Obedeceu à família","Comeu direitinho",
+    "Arrumou os brinquedos","Dormiu na hora certa","Foi gentil com todos","Largou a chupeta"];
+  var CONQUISTAS_EXTRA = ["Aprendeu a nadar","Andou de bicicleta","Fez novos amigos","Ajudou os coleguinhas",
+    "Comeu frutas e verduras","Escovou os dentinhos","Foi ao dentista sem medo","Aprendeu a amarrar o tênis"];
+  var PRESENTES = [
+    ["Bicicleta","🚲","uma"],["Boneca","🪆","uma"],["Carrinho","🚗","um"],["Carro elétrico","🚙","um"],
+    ["Carrinho de drift","🏎️","um"],["Bola","⚽","uma"],["Ursinho","🧸","um"],["Videogame","🎮","um"],
+    ["Tablet","📱","um"],["Patinete","🛴","um"],["Blocos de montar","🧱",""],["Dinossauro","🦖","um"],
+    ["Unicórnio","🦄","um"],["Maquiagem","💄",""],["Casinha","🏠","uma"],["Skate","🛹","um"],
+    ["Patins","🛼",""],["Fantasia","👗","uma"],["Livro","📖","um"],["Violão","🎸","um"],
+    ["Foguete","🚀","um"],["Cozinha","🍳","uma"],["Outro","🎁",""]];
+  var CORES = [["Azul","#2563eb"],["Rosa","#ec4899"],["Roxo","#9333ea"],["Vermelho","#e01f26"],["Verde","#16a34a"],
+               ["Amarelo","#facc15"],["Laranja","#f97316"],["Preto","#1c1c1c"],["Branco","#ffffff"]];
+  var COMBINADOS = ["Continuar sendo especial","Tchau para a chupeta","Dormir na própria caminha",
+                    "Comer a comidinha toda","Banho sem reclamar"];
+  var COMBINADOS_EXTRA = ["Escovar os dentes","Guardar os brinquedos","Ser gentil com os irmãos","Fazer a lição de casa",
+    "Comer frutas e verduras","Dizer por favor e obrigado","Arrumar a caminha","Largar a mamadeira",
+    "Ir para a escola sem chorar","Compartilhar os brinquedos","Ouvir a mamãe e o papai","Cuidar do pet"];
+
+  function offerBarHTML(){
+    var hoje = new Date().toLocaleDateString("pt-BR", {day:"numeric", month:"long"});
+    return "🎄 Oferta de Natal com <span class=\"hl\">desconto</span> só hoje, " + hoje +
+           " · termina em <span class=\"timer\" id=\"qTimer\">15:00</span>";
+  }
+  function startCountdown(){
+    if (countdownEnd) return;
+    countdownEnd = Date.now() + 15 * 60 * 1000;
+    countdownTimer = setInterval(function(){
+      var left = Math.max(0, countdownEnd - Date.now());
+      var m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+      var txt = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      var el = document.getElementById("qTimer");
+      if (el) el.textContent = txt;
+      var pixEl = document.getElementById("pixTimer");
+      if (pixEl) pixEl.textContent = txt;
+      if (left <= 0) clearInterval(countdownTimer);
+    }, 500);
+  }
+
+  function planPrice(){ return S.plano === "completo" ? 9.90 : 4.90; }
+  function extrasPrice(){ return (S.extras - 1) * 4.90; }
+  function totalPrice(){ return planPrice() + extrasPrice(); }
+
+  /* ============================================================
+     PIX — SUBSTITUIR AQUI pela chave Pix real de recebimento.
+     Os valores abaixo são de EXEMPLO (não são de nenhuma pessoa):
+     troque "chave", "recebedor" e "cidade" pelos dados reais da
+     conta que vai receber. O QR Code e o código copia e cola são
+     gerados na hora, já com o valor total do pedido.
+     ============================================================ */
+  var PIX = {
+    chave: "bcd4565f-de14-45c7-94ae-ccc29da0a040",        // <-- chave Pix real (e-mail, telefone, CPF/CNPJ ou aleatória)
+    recebedor: "Lucas Henrique Marcelo",  // <-- nome que aparece no app do banco
+    cidade: "SAO PAULO"                 // <-- cidade do recebedor (sem acento)
+  };
+  function pixField(id, value){
+    var len = String(value.length);
+    return id + (len.length < 2 ? "0" + len : len) + value;
+  }
+  function pixPayload(amount){
+    var mai = pixField("00", "BR.GOV.BCB.PIX") + pixField("01", PIX.chave);
+    var nomePix = PIX.recebedor.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().slice(0, 25);
+    var cidadePix = PIX.cidade.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().slice(0, 15);
+    var payload = pixField("00", "01") + pixField("26", mai) +
+      pixField("52", "0000") + pixField("53", "986") +
+      pixField("54", amount.toFixed(2)) + pixField("58", "BR") +
+      pixField("59", nomePix) + pixField("60", cidadePix) +
+      pixField("62", pixField("05", "RECADONOEL")) + "6304";
+    var crc = 0xFFFF;
+    for (var i = 0; i < payload.length; i++) {
+      crc ^= payload.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+    return payload + ("0000" + crc.toString(16).toUpperCase()).slice(-4);
+  }
+
+  var PROGRESS = {"1":12,"2":22,"3":32,"4":42,"proud":47,"5":52,"6":60,"7":66,"8":72,
+                  "cert":76,"loading":80,"preview":84,"plans":90,"extras":95,"final":98,"pix":100,"done":100};
+
+  function render(scroll){
+    var scr = screens[pos];
+    clearTimeout(loadTimer);
+    var isStep = /^[1-8]$/.test(scr);
+    qTop.style.display = (scr === "cert" || scr === "loading" || scr === "done") ? "none" : "flex";
+    qSum.style.display = (isStep || scr === "proud") ? "flex" : "none";
+    var showOffer = ["preview","plans","extras","final","pix"].indexOf(scr) > -1;
+    qOffer.classList.toggle("show", showOffer);
+    if (showOffer) { qOffer.innerHTML = offerBarHTML(); startCountdown(); }
+    qBack.disabled = false;
+    qBack.setAttribute("aria-label", pos === 0 ? "Voltar para a página" : "Voltar à pergunta anterior");
+    qCount.textContent = isStep ? scr + " / 8" : "";
+    qCount.style.display = isStep ? "" : "none";
+    qProg.style.width = PROGRESS[scr] + "%";
+    renderSummary();
+    qContinue.style.display = (scr === "loading" || scr === "final" || scr === "pix" || scr === "done") ? "none" : "";
+    qContinue.textContent =
+      scr === "cert" ? "Ver a prévia do vídeo 🎅" :
+      scr === "preview" ? "🎁 Quero o vídeo " + de() + nome() : "Continuar";
+
+    var h = "";
+    if (scr === "1") {
+      h = title("Qual é o nome da criança?", "É esse nome que o Papai Noel vai falar no vídeo, com todo o carinho.") +
+        '<input class="q-input" id="qNome" type="text" placeholder="Ex.: Lucas" maxlength="30" autocomplete="off" value="' + esc(S.nome) + '" />' +
+        '<p class="q-label">É menino ou menina?</p>' +
+        opts([{v:"m",label:"👦 Menino"},{v:"f",label:"👧 Menina"}], S.genero, "", "genero");
+    } else if (scr === "2") {
+      h = title("Em nome de quem o vídeo vai ser enviado?",
+                "O Papai Noel conta quem escreveu para ele e manda um abraço.") +
+        opts(REMETENTES.concat(expanded.remetente ? REMETENTES_EXTRA : []), S.remetente, "", "remetente") +
+        moreBtn("remetente", "Outro parentesco (14)");
+    } else if (scr === "3") {
+      var idades = [];
+      for (var a = 1; a <= 12; a++) idades.push(a + (a === 1 ? " ano" : " anos"));
+      h = title("Quantos anos " + art() + N() + " tem?", "Aparece no Livro Mágico do Papai Noel.") +
+        opts(idades, S.idade, "c4", "idade") +
+        '<div class="q-opts" style="margin-top:11px">' +
+        '<button type="button" class="q-opt wide' + (S.idade === "Mais de 12" ? " sel" : "") +
+        '" data-idade="Mais de 12">Mais de 12</button></div>';
+    } else if (scr === "4") {
+      h = title("O que " + art() + N() + " fez de especial este ano?",
+                "O Papai Noel vai falar com orgulho no vídeo. Escolha até 2.") +
+        opts(CONQUISTAS.concat(expanded.conquista ? CONQUISTAS_EXTRA : []), S.conquistas, "", "conquista") +
+        moreBtn("conquista", "Ver mais conquistas (8)") + skipBtn();
+    } else if (scr === "proud") {
+      h = '<div class="q-proud"><video src="assets/4d371be327.mp4" poster="assets/53e3a7eece.jpg" autoplay muted loop playsinline preload="auto" aria-label="Papai Noel falando e fazendo joinha"></video>' +
+        '<div><span class="q-seal">✓ Anotado no Livro Mágico</span></div>' +
+        title("O Papai Noel está orgulhoso " + de() + N() + "!",
+              "Ele vai falar disso no vídeo. Só mais duas perguntas rapidinhas 🎁") + "</div>";
+    } else if (scr === "5") {
+      h = title("O Papai Noel pode contar qual é o presente?",
+                "Ele pode mostrar o que " + art() + N() + " pediu, ou guardar segredo até o Natal.") +
+        opts([{v:"sim", label:'<span class="emo-l">🎁</span>Sim, ele mostra o presente que ' + art() + N() + " pediu"},
+              {v:"surpresa", label:'<span class="emo-l">🤫</span>É surpresa! Ele diz que já separou, sem contar qual'}],
+             S.revela, "wide", "revela");
+    } else if (scr === "6") {
+      h = title("O que " + art() + N() + " pediu de presente?",
+                "O Papai Noel desenha e escreve o pedido no vídeo.") +
+        '<div class="q-opts c3">' + PRESENTES.map(function(p){
+          return '<button type="button" class="q-opt' + (S.presente === p[0] ? " sel" : "") +
+            '" data-presente="' + esc(p[0]) + '" data-art="' + esc(p[2]) + '">' +
+            '<span class="emo">' + p[1] + "</span>" + esc(p[0]) + "</button>";
+        }).join("") + "</div>" +
+        '<p class="q-label">De que cor?</p><div class="q-colors">' + CORES.map(function(c){
+          return '<button type="button" aria-label="Cor ' + c[0] + '" title="' + c[0] + '" data-cor="' + c[0] +
+            '" class="' + (S.cor === c[0] ? "sel" : "") + '" style="background:' + c[1] + '"></button>';
+        }).join("") + "</div>" +
+        '<p class="q-label">Quer escrever do seu jeito? <span>(opcional)</span></p>' +
+        '<input class="q-input" id="qPresenteTexto" type="text" maxlength="60" autocomplete="off" ' +
+        'placeholder="Ex.: bicicleta azul com cestinha" value="' + esc(S.presenteTexto) + '" />' + skipBtn();
+    } else if (scr === "7") {
+      h = title("Que combinados o Papai Noel faz " + com() + N() + " para o ano que vem?",
+                "Ele pede com carinho e fecha cada um com um “Combinado?”. Escolha até 3.") +
+        opts(COMBINADOS.concat(expanded.combinado ? COMBINADOS_EXTRA : []), S.combinados, "wide", "combinado") +
+        moreBtn("combinado", "Ver mais opções (12)") + skipBtn();
+    } else if (scr === "8") {
+      h = title("Quer a foto " + de() + N() + " no Livro Mágico?",
+                "Ela aparece brilhando no livro do Papai Noel. É opcional.") +
+        '<label class="q-photo" for="qFoto">' +
+        (S.fotoURL ? '<img src="' + S.fotoURL + '" alt="Foto escolhida da criança" /><b>Foto adicionada — toque para trocar</b>'
+                   : '<span class="cam">📷</span><b>Escolher uma foto do rosto</b>') +
+        '<input type="file" id="qFoto" accept="image/*" /></label>' +
+        '<p class="q-lock">🔒 A foto é reduzida no seu celular, usada só no vídeo e apagada depois do Natal.</p>' +
+        skipBtn();
+    } else if (scr === "cert") {
+      var ano = new Date().getFullYear();
+      var bem = S.genero === "m" ? "um menino muito bem-comportado" :
+                S.genero === "f" ? "uma menina muito bem-comportada" : "uma criança muito bem-comportada";
+      h = title("O Papai Noel vai dar um certificado oficial para " + art() + N() + "!") +
+        '<div class="cert-wrap"><div class="cert">' +
+        '<span class="holly l">🌿</span><span class="holly r">🌿</span>' +
+        '<p class="pn">Polo Norte</p><h3>Certificado Oficial</h3>' +
+        '<span class="lista">Lista dos Bem-Comportados</span>' +
+        "<p>O Papai Noel certifica que</p>" +
+        '<div class="nome">' + N() + "</div>" +
+        "<p>é " + bem + " e está na lista do Natal de " + ano + "!</p>" +
+        '<div class="foot"><div><div class="sign">Papai Noel</div><div class="sign-l">assinatura</div></div>' +
+        '<div class="seal"><span>★<br />APROVADO<br />' + ano + "</span></div></div>" +
+        '<div class="chars"><span class="santa">🎅</span><span>🎁</span><span>🦌</span></div>' +
+        "</div></div>" +
+        '<div class="cert-price"><span class="old">R$ 7,90</span>' +
+        '<span class="free">🎁 Grátis com o vídeo</span></div>';
+    } else if (scr === "loading") {
+      h = '<div class="q-loading">' +
+        '<svg viewBox="0 0 200 200" role="img" aria-label="Selo de cera do Recado do Noel">' +
+        '<defs><path id="sealArc" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>' +
+        '<circle cx="100" cy="100" r="96" fill="#b3121a" />' +
+        '<circle cx="100" cy="100" r="96" fill="none" stroke="#8f0e14" stroke-width="10" stroke-dasharray="7 9" />' +
+        '<circle cx="100" cy="100" r="86" fill="#c81e24" />' +
+        '<circle cx="100" cy="100" r="58" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" />' +
+        '<text fill="#ffd9db" font-size="16.5" font-weight="700" letter-spacing="3.5">' +
+        '<textPath href="#sealArc">RECADO DO NOEL · POLO NORTE ·</textPath></text>' +
+        '<g fill="none" stroke="#ffe3e4" stroke-width="4" stroke-linecap="round">' +
+        '<path d="M66 92 a38 30 0 0 1 68 0" /><circle cx="140" cy="94" r="7" />' +
+        '<path d="M70 104 q4 38 30 40 q26 -2 30 -40" /></g>' +
+        '<circle cx="86" cy="108" r="4" fill="#ffe3e4" /><circle cx="114" cy="108" r="4" fill="#ffe3e4" />' +
+        '<path d="M86 124 q14 10 28 0" fill="none" stroke="#ffe3e4" stroke-width="4" stroke-linecap="round" />' +
+        "</svg>" +
+        "<h3>O Noel já está preparando<br />o recado " + de() + N() + "</h3>" +
+        '<div class="load-bar"><i id="loadFill"></i><span class="star" id="loadStar">★</span></div></div>';
+    } else if (scr === "preview") {
+      h = '<span class="q-ready">✓ O vídeo ' + de() + N() + " está pronto</span>" +
+        title("Veja a prévia grátis", "Aumente o som 🔊") +
+        '<div class="prev-player" id="prevPlayer" role="button" tabindex="0" aria-label="Prévia do vídeo. Toque para assistir com som.">' +
+        '<video id="prevVideo" src="assets/1d87dde283.mp4" poster="assets/946fbc2812.jpg" loop playsinline preload="metadata"></video>' +
+        '<div class="wm" aria-hidden="true"><span>PRÉVIA</span><span>PRÉVIA</span><span>PRÉVIA</span></div>' +
+        '<div class="prev-title">Um recado do Polo Norte<b>para ' + N() + "</b></div>" +
+        '<button type="button" class="prev-play" id="prevPlay" aria-label="Assistir à prévia com som"></button></div>';
+    } else if (scr === "plans") {
+      h = title("Como você quer o vídeo " + de() + N() + "?", "Pagamento único no Pix. Pronto na hora.") +
+        '<button type="button" class="plan' + (S.plano === "completo" ? " sel" : "") + '" data-plano="completo">' +
+        '<span class="flag">⭐ O mais escolhido</span><span class="radio">' + (S.plano === "completo" ? "✓" : "") + "</span>" +
+        "<h3>Vídeo completo</h3>" +
+        '<p class="desc">Cerca de 1 minuto e meio de magia, do jeito que você montou.</p><ul>' +
+        "<li><span class=\"ok\">✓</span><span>O Papai Noel chama " + art() + N() + " pelo nome 3 vezes</span></li>" +
+        "<li><span class=\"ok\">✓</span><span>Livro Mágico com a idade</span></li>" +
+        "<li><span class=\"ok\">✓</span><span>As conquistas do ano, com orgulho</span></li>" +
+        "<li><span class=\"ok\">✓</span><span>O presente que pediu, escrito pelo Papai Noel</span></li>" +
+        "<li><span class=\"ok\">✓</span><span>🎁 Certificado oficial de bem-comportado</span></li></ul>" +
+        '<div class="pr-row"><span class="old">R$ 49,90</span><span class="pr">R$ 9,90</span></div></button>' +
+        '<button type="button" class="plan' + (S.plano === "recadinho" ? " sel" : "") + '" data-plano="recadinho">' +
+        '<span class="radio">' + (S.plano === "recadinho" ? "✓" : "") + "</span>" +
+        "<h3>Recadinho</h3>" +
+        '<p class="desc">Um vídeo curto: o Papai Noel abre a cartinha, chama ' + art() + N() + " pelo nome e deseja Feliz Natal.</p><ul>" +
+        "<li><span class=\"ok\">✓</span><span>O nome na voz do Papai Noel</span></li>" +
+        '<li class="off"><span>–</span><span>Sem Livro Mágico, conquistas e presente</span></li>' +
+        '<li class="off"><span>–</span><span>Sem certificado</span></li></ul>' +
+        '<div class="pr-row"><span class="pr">R$ 4,90</span></div></button>';
+    } else if (scr === "extras") {
+      var ex = [
+        {q:1, gifts:"🎁", t:"Só " + art() + nome(), d:"Já está incluído"},
+        {q:2, gifts:"🎁🎁", t:"2 crianças", d:"+ R$ 4,90 pela 2ª"},
+        {q:3, gifts:"🎁🎁🎁", t:"3 crianças", d:"+ R$ 9,80 pelas outras 2"}];
+      h = title("Mais alguma criança vai ganhar o vídeo?",
+                "Irmãos e primos ganham o próprio vídeo, com o nome deles, no mesmo link.") +
+        ex.map(function(o){
+          return '<button type="button" class="plan extra' + (S.extras === o.q ? " sel" : "") + '" data-extras="' + o.q + '">' +
+            '<span class="radio">' + (S.extras === o.q ? "✓" : "") + "</span>" +
+            '<span class="gifts">' + o.gifts + "</span><span><h3>" + esc(o.t) + '</h3><p class="desc">' + o.d + "</p></span></button>";
+        }).join("") +
+        '<p class="q-lock">Em seguida você conta sobre cada uma, rapidinho, como fez ' + com() + N() + ".</p>";
+    } else if (scr === "final") {
+      var total = planPrice() + extrasPrice();
+      var planoNome = S.plano === "completo" ? "Vídeo completo" : "Recadinho";
+      h = title("Tudo pronto para " + art() + N() + "!",
+                "Confira o resumo e finalize no Pix. O vídeo completo chega na hora, num link só seu.") +
+        '<div class="q-final-sum">' +
+        '<div class="row"><span>' + planoNome + " para " + N() + "</span><span>" + brl(planPrice()) + "</span></div>" +
+        (S.extras > 1 ? '<div class="row"><span>+' + (S.extras - 1) + (S.extras > 2 ? " crianças extras" : " criança extra") +
+          "</span><span>" + brl(extrasPrice()) + "</span></div>" : "") +
+        (S.plano === "completo" ? '<div class="row"><span>Certificado oficial</span><span class="g">GRÁTIS</span></div>' : "") +
+        '<div class="row"><span>Entrega digital imediata</span><span class="g">R$ 0,00 — GRÁTIS</span></div>' +
+        '<div class="row total"><span>Total no Pix</span><span>' + brl(total) + "</span></div></div>" +
+        '<button type="button" class="cta" style="margin-top:22px" data-go-pix="1">' +
+        "🎁 Quero o vídeo " + de() + N() + " por " + brl(total) + "</button>" +
+        '<p class="cta-note"><b>✓</b> Prévia grátis antes de pagar · Garantia de 7 dias</p>';
+    } else if (scr === "pix") {
+      var totalPix = totalPrice();
+      var codigo = pixPayload(totalPix);
+      h = title("Finalize no Pix 🎄",
+                "Pagamento único, direto nesta página. Pagou, o vídeo " + de() + N() + " é liberado na hora.") +
+        '<div class="pix-card">' +
+        '<p class="pix-kicker">Pague com Pix</p>' +
+        '<div class="pix-valor">' + brl(totalPix) + "</div>" +
+        '<p class="pix-para">para <b>' + esc(PIX.recebedor) + "</b></p>" +
+        '<div class="pix-qr" id="pixQr" role="img" aria-label="QR Code Pix no valor de ' + brl(totalPix) + '"></div>' +
+        '<p class="pix-expire">⏳ Pague em até <span id="pixTimer">15:00</span> para manter o desconto de Natal</p>' +
+        '<p class="pix-code-label">Pix copia e cola</p>' +
+        '<div class="pix-code" id="pixCode">' + esc(codigo) + "</div>" +
+        '<button type="button" class="pix-copy" id="pixCopy">📋 Copiar código</button>' +
+        '<ol class="pix-steps">' +
+        "<li><span class=\"n\">1</span><span>Abra o aplicativo do seu banco e entre na área <b>Pix</b>.</span></li>" +
+        "<li><span class=\"n\">2</span><span>Escolha <b>“Pagar com QR Code”</b> e aponte a câmera para o código acima — ou use <b>“Pix copia e cola”</b> com o código copiado.</span></li>" +
+        "<li><span class=\"n\">3</span><span>Confira se o recebedor é <b>" + esc(PIX.recebedor) + "</b> e se o valor é <b>" + brl(totalPix) + "</b> antes de confirmar.</span></li>" +
+        "</ol>" +
+        '<p class="pix-note"><b>Pagou, o vídeo chega na hora.</b> Guarde o comprovante do Pix — é ele que libera o vídeo completo ' +
+        de() + N() + ", num link só seu, para assistir, baixar e mandar para a família.</p>" +
+        "</div>" +
+        '<div class="pix-seals"><span>🔒 Pagamento único</span><span>Sem mensalidade</span><span>✓ Garantia de 7 dias</span></div>' +
+        '<button type="button" class="cta pix-paid" data-go-done="1">✓ Já paguei</button>' +
+        '<p class="cta-note">Toque em “Já paguei” depois de confirmar no app do banco</p>';
+    } else if (scr === "done") {
+      var planoNomeDone = S.plano === "completo" ? "Vídeo completo" : "Recadinho";
+      h = '<div class="done-check" aria-hidden="true">✓</div>' +
+        title("Pagamento recebido! 🎅",
+              "O vídeo " + de() + N() + " já está a caminho: o Papai Noel está preparando o recado completo, do jeitinho que você montou.") +
+        '<div class="done-card">' +
+        '<div class="row"><span>' + planoNomeDone + " para " + N() + '</span><span class="g">PAGO ✓</span></div>' +
+        (S.extras > 1 ? '<div class="row"><span>+' + (S.extras - 1) + (S.extras > 2 ? " crianças extras" : " criança extra") +
+          '</span><span class="g">PAGO ✓</span></div>' : "") +
+        (S.plano === "completo" ? '<div class="row"><span>Certificado oficial</span><span class="g">GRÁTIS</span></div>' : "") +
+        '<div class="row"><span>Total pago no Pix</span><span>' + brl(totalPrice()) + "</span></div></div>" +
+        '<p class="pix-note">🎁 O link do vídeo completo chega em poucos minutos. Guarde o comprovante do Pix e, ' +
+        "quando o vídeo chegar, é só apertar o play e ver os olhinhos " + de() + N() + " brilhando.</p>" +
+        '<button type="button" class="q-continue" data-close-quiz="1">Voltar para a página</button>' +
+        '<p class="cta-note"><b>✓</b> Garantia de 7 dias · Com carinho, do Polo Norte</p>';
+    }
+
+    qBody.innerHTML = h;
+    var proudVideo = qBody.querySelector(".q-proud video");
+    if (proudVideo) { var pp = proudVideo.play(); if (pp && pp.catch) pp.catch(function(){}); }
+    qBody.style.animation = "none"; void qBody.offsetWidth; qBody.style.animation = "";
+    bind(scr);
+    validate();
+    if (scr === "loading") {
+      loadTimer = setTimeout(function(){
+        if (screens[pos] === "loading") go(pos + 1);
+      }, reduced ? 700 : 3600);
+    }
+    if (scroll) window.scrollTo(0, 0);
+  }
+
+  function validate(){
+    var scr = screens[pos], ok = true;
+    if (scr === "1") ok = S.nome.trim().length > 0;
+    else if (scr === "2") ok = !!S.remetente;
+    else if (scr === "3") ok = !!S.idade;
+    else if (scr === "4") ok = S.conquistas.length > 0;
+    else if (scr === "5") ok = !!S.revela;
+    else if (scr === "6") ok = !!(S.presente || S.presenteTexto.trim());
+    else if (scr === "7") ok = S.combinados.length > 0;
+    else if (scr === "8") ok = !!S.fotoURL;
+    qContinue.disabled = !ok;
+  }
+
+  function toggleMulti(list, v, max){
+    var i = list.indexOf(v);
+    if (i > -1) list.splice(i, 1);
+    else if (list.length < max) list.push(v);
+  }
+
+  function bind(scr){
+    qBody.querySelectorAll("[data-more]").forEach(function(b){
+      b.addEventListener("click", function(){ expanded[b.getAttribute("data-more")] = true; render(false); });
+    });
+    qBody.querySelectorAll("[data-skip]").forEach(function(b){
+      b.addEventListener("click", function(){ go(pos + 1); });
+    });
+    function single(attr, fn){
+      qBody.querySelectorAll("[data-" + attr + "]").forEach(function(b){
+        b.addEventListener("click", function(){ fn(b); render(false); });
+      });
+    }
+    single("genero", function(b){ S.genero = b.getAttribute("data-genero"); });
+    single("remetente", function(b){ S.remetente = b.getAttribute("data-remetente"); });
+    single("idade", function(b){ S.idade = b.getAttribute("data-idade"); });
+    single("revela", function(b){ S.revela = b.getAttribute("data-revela"); });
+    single("presente", function(b){
+      S.presente = b.getAttribute("data-presente"); S.presenteArt = b.getAttribute("data-art");
+    });
+    single("cor", function(b){ S.cor = S.cor === b.getAttribute("data-cor") ? "" : b.getAttribute("data-cor"); });
+    single("plano", function(b){ S.plano = b.getAttribute("data-plano"); });
+    single("extras", function(b){ S.extras = parseInt(b.getAttribute("data-extras"), 10); });
+    qBody.querySelectorAll("[data-conquista]").forEach(function(b){
+      b.addEventListener("click", function(){
+        toggleMulti(S.conquistas, b.getAttribute("data-conquista"), 2); render(false);
+      });
+    });
+    qBody.querySelectorAll("[data-combinado]").forEach(function(b){
+      b.addEventListener("click", function(){
+        toggleMulti(S.combinados, b.getAttribute("data-combinado"), 3); render(false);
+      });
+    });
+    var nomeInput = document.getElementById("qNome");
+    if (nomeInput) nomeInput.addEventListener("input", function(){
+      S.nome = nomeInput.value.trim(); renderSummary(); validate();
+    });
+    var presInput = document.getElementById("qPresenteTexto");
+    if (presInput) presInput.addEventListener("input", function(){
+      S.presenteTexto = presInput.value.trim(); renderSummary(); validate();
+    });
+    var foto = document.getElementById("qFoto");
+    if (foto) foto.addEventListener("change", function(e){
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (S.fotoURL) URL.revokeObjectURL(S.fotoURL);
+      S.fotoURL = URL.createObjectURL(file);
+      render(false);
+    });
+    var prev = document.getElementById("prevPlayer");
+    if (prev) {
+      var pv = document.getElementById("prevVideo"), play = document.getElementById("prevPlay");
+      var togglePrev = function(){
+        if (pv.paused) { pv.muted = false; pv.play(); play.classList.add("hide"); }
+        else { pv.pause(); play.classList.remove("hide"); }
+      };
+      prev.addEventListener("click", togglePrev);
+      prev.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePrev(); }
+      });
+    }
+    qBody.querySelectorAll("[data-go-pix]").forEach(function(b){
+      b.addEventListener("click", function(){ go(screens.indexOf("pix")); });
+    });
+    qBody.querySelectorAll("[data-go-done]").forEach(function(b){
+      b.addEventListener("click", function(){ go(screens.indexOf("done")); });
+    });
+    qBody.querySelectorAll("[data-close-quiz]").forEach(function(b){
+      b.addEventListener("click", closeQuiz);
+    });
+    var pixQr = document.getElementById("pixQr");
+    if (pixQr) {
+      var codigoPix = pixPayload(totalPrice());
+      if (window.QRCode) {
+        new window.QRCode(pixQr, { text: codigoPix, width: 200, height: 200,
+          correctLevel: window.QRCode.CorrectLevel.M });
+      } else {
+        pixQr.innerHTML = '<span class="pix-qr-fallback">Use o código Pix copia e cola aqui embaixo 👇</span>';
+      }
+      var copyBtn = document.getElementById("pixCopy");
+      copyBtn.addEventListener("click", function(){
+        function feedback(){
+          copyBtn.textContent = "✓ Código copiado!";
+          copyBtn.classList.add("copied");
+          setTimeout(function(){
+            copyBtn.textContent = "📋 Copiar código";
+            copyBtn.classList.remove("copied");
+          }, 2600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(codigoPix).then(feedback, function(){ fallbackCopy(); });
+        } else fallbackCopy();
+        function fallbackCopy(){
+          var ta = document.createElement("textarea");
+          ta.value = codigoPix;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          feedback();
+        }
+      });
+    }
+  }
+
+  function go(next){
+    pos = Math.max(0, Math.min(screens.length - 1, next));
+    render(true);
+  }
+  qContinue.addEventListener("click", function(){ go(pos + 1); });
+  qBack.addEventListener("click", function(){
+    if (pos === 0) { closeQuiz(); return; }
+    var prev = pos - 1;
+    if (screens[prev] === "loading") prev--;
+    go(prev);
+  });
+
+  /* ---------- quiz separado da página de vendas ---------- */
+  var salesPage = document.getElementById("salesPage");
+  var quizScreen = document.getElementById("quizScreen");
+  var salesScroll = 0, heroWasPlaying = false;
+  function openQuiz(){
+    salesScroll = window.scrollY;
+    heroWasPlaying = !video.paused;
+    if (heroWasPlaying) video.pause();
+    salesPage.hidden = true;
+    quizScreen.hidden = false;
+    document.body.classList.add("quiz-open");
+    render(false);
+    window.scrollTo(0, 0);
+    document.getElementById("qClose").focus({preventScroll:true});
+  }
+  function closeQuiz(){
+    clearTimeout(loadTimer);
+    var pv = document.getElementById("prevVideo");
+    if (pv) pv.pause();
+    quizScreen.hidden = true;
+    salesPage.hidden = false;
+    document.body.classList.remove("quiz-open");
+    window.scrollTo(0, salesScroll);
+    onScroll();
+    if (heroWasPlaying && !soundOn) { video.play(); player.classList.remove("paused"); }
+    else if (soundOn) player.classList.add("paused");
+  }
+  document.querySelectorAll("[data-open-quiz]").forEach(function(b){
+    b.addEventListener("click", openQuiz);
+  });
+  document.getElementById("qClose").addEventListener("click", closeQuiz);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !quizScreen.hidden) closeQuiz();
+  });
+  render(false);
+})();
+</script>
+</body>
+</html>
